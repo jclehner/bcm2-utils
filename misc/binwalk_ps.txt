@@ -1,10 +1,8 @@
-# Since there's no fixed magic value, and due to particularities in binwalk's handling
-# of magic files, using the NUL byte at offset 67 is the most reliable way to detect
-# a ProgramStore header.
-
-67		byte		0				BCM33xx ProgramStore image,
-# `padding` must be 0
->68		ubequad		!0				{invalid}
+# There is no fixed magic value, but byte 67 is the NUL terminator of the `name` field
+# and bytes 68-75 are required zero padding, giving 9 consecutive NUL bytes at offset 67.
+# The variable `name` field precedes this run and the `image1 size` field (which may be
+# non-zero in dual images) follows it, so 9 bytes is the longest unconditional anchor.
+67		string		\x00*9				BCM33xx ProgramStore image,
 >0		ubeshort	x				signature: 0x%04x,
 >2		byte		0				dual: no,
 # in single images, `size2` must be 0
@@ -35,8 +33,6 @@
 >>16	ubelong		<0x80000000		{invalid}
 >>16	ubelong&0x3 !0				{invalid}
 >16		ubelong		x				\b, load address: 0x%08x,
-# `name` must be NUL-delimited
->67		byte		!0				{invalid}
 # require first character of `name` to be [a-zA-Z]
 >20		byte		<0x41			{invalid}
 >20		byte		>0x5a
