@@ -31,7 +31,7 @@ images. The header format is detailed below (numbers are big endian):
 | 4      | `u16`    | maj  | Major version |
 | 6      | `u16`    | min  | Minor version |
 | 8      | `u32`    | time | Build timestamp |
-| 12     | `u32`    | len  | Image size (including this header) |
+| 12     | `u32`    | len  | Payload size (not including this header) |
 | 16     | `u32`    | addr | Image load address |
 | 20     |`byte[48]`| name | Image name |
 | 68     |`byte[8] `|      | Reserved |
