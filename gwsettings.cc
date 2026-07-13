@@ -17,7 +17,6 @@
  *
  */
 
-#include <boost/crc.hpp>
 #include <algorithm>
 #include "nonvoldef.h"
 #include "gwsettings.h"
