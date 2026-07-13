@@ -132,7 +132,37 @@ struct bcm2_profile bcm2_profiles[] = {
 		.pretty = "Netgear CG3000",
 		.pssig = 0xa0f7,
 		.spaces = {
-				{ .name = "ram" },
+			{
+				.name = "ram",
+				.min = 0x80000000,
+				.size = 256 * 1024 * 1024,
+				.parts = {
+					{ "bootloader", 0x83f80000, 0x020000 },
+				}
+			},
+			{
+				.name = "nvram",
+				.size = 1 * 1024 * 1024,
+				.parts = {
+					{ "bootloader", 0x00000, 0x10000 },
+					{ "permnv",     0x10000, 0x10000, "perm" },
+					{ "vennv",      0x20000, 0x10000 },
+					{ "vennv2",     0x30000, 0x10000 },
+					{ "dynnv",      0xc0000, 0x40000, "dyn" },
+				},
+			},
+			{
+				.name = "flash",
+				.size = 128 * 1024 * 1024,
+				.parts = {
+					{ "linuxapps", 0x0000000, 0x1f40000, "image3e" },
+					{ "image1",    0x1f40000, 0x0900000 },
+					{ "image2",    0x2840000, 0x0900000 },
+					{ "linux",     0x3140000, 0x0480000, "image3" },
+					{ "linuxkfs",  0x35c0000, 0x4800000, "" },
+					{ "dhtml",     0x7dc0000, 0x0240000 },
+				}
+			},
 		},
 	},
 	{
