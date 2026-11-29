@@ -1161,7 +1161,9 @@ class nv_group_fire : public nv_group
 			NV_VAR(nv_bitmask<nv_u8>, "tod_filter_days"),
 			NV_VAR(nv_data, "", 1),
 			NV_VAR(nv_time_period, "tod_filter_time"),
-			NV_VAR(nv_data, "", 0x2a80),
+			// the syslog settings are at the very end of the group, but the size
+			// of the block before them varies (e.g. 0x2300 in v0.7 on the TC7210)
+			NV_VAR(nv_data, "", syslog_offset() - 0x8f3),
 			NV_VAR(nv_ip4, "syslog_ip"),
 			NV_VAR(nv_data, "", 2),
 			// or nv_u8?
@@ -1172,6 +1174,21 @@ class nv_group_fire : public nv_group
 			NV_VAR(nv_bitmask<nv_u16>, "syslog_events"),
 
 		};
+	}
+
+	private:
+	// offset of syslog_ip, relative to the end of the group header
+	size_t syslog_offset() const
+	{
+		const size_t def = 0x8f3 + 0x2a80;
+		const size_t min = 0x8f3 + 8;
+
+		size_t size = m_size.num();
+		if (size < (8 + min)) {
+			return def;
+		}
+
+		return size - 8 - 8;
 	}
 };
 
@@ -1488,7 +1505,24 @@ class nv_group_msc : public nv_group
 			NV_VAR(nv_data, "", 1),
 			NV_VAR(nv_p8istring, "server_name"),
 			NV_VAR(nv_data, "", 6),
+		};
+	}
+};
+
+class nv_group_nas : public nv_group
+{
+	public:
+	NV_GROUP_DEF_CTOR_AND_CLONE(nv_group_nas, "NAS.", "nas")
+
+	virtual list definition(int format, const nv_version& ver) const override
+	{
+		return {
 			NV_VAR(nv_data, "", 2),
+			NV_VAR(nv_p8zstring, "server_name"),
+			NV_VAR(nv_p8zstring, "workgroup"),
+			NV_VAR(nv_data, "", 2),
+			NV_VAR(nv_p8zstring, "username"),
+			NV_VAR(nv_p8zstring, "password"),
 		};
 	}
 };
@@ -1936,6 +1970,7 @@ struct registrar {
 			NV_GROUP(nv_group_halif),
 			NV_GROUP(nv_group_rca),
 			NV_GROUP(nv_group_msc),
+			NV_GROUP(nv_group_nas),
 			NV_GROUP(nv_group_wigu, false),
 			NV_GROUP(nv_group_wigu, true),
 			NV_GROUP(nv_group_scie),
